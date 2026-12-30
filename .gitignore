@@ -1,0 +1,10 @@
+# Never check in local profile credentials or client state
+.pi/
+.omp/
+**/agent.db
+**/auth.json
+**/auth-*.token
+**/*.sqlite
+**/*.sqlite3
+.env
+.env.*

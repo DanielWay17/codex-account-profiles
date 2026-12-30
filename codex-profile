@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'USAGE'
+Usage:
+  codex-profile omp <profile> [omp arguments...]
+  codex-profile pi  <profile> [pi arguments...]
+
+Choose a profile explicitly on every launch. This command never switches accounts
+or retries a request on another profile.
+USAGE
+  exit 2
+}
+
+[[ $# -ge 2 ]] || usage
+client=$1
+profile=$2
+shift 2
+
+[[ $profile =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$ ]] || {
+  printf 'Invalid profile name. Use 1-32 letters, digits, _ or - (first char alphanumeric).\n' >&2
+  exit 2
+}
+
+case "$client" in
+  omp)
+    command -v omp >/dev/null || { echo 'omp not found on PATH.' >&2; exit 127; }
+    exec omp "--profile=codex-$profile" "$@"
+    ;;
+  pi)
+    command -v pi >/dev/null || { echo 'pi not found on PATH.' >&2; exit 127; }
+    agent_dir="${CODEX_PI_PROFILE_ROOT:-$HOME/.pi/codex-profiles}/$profile"
+    mkdir -p -- "$agent_dir"
+    chmod 700 "$agent_dir"
+    exec pi --agent-dir "$agent_dir" "$@"
+    ;;
+  *) usage ;;
+esac
